@@ -21,6 +21,7 @@ input{background:none;border:none;border-bottom:1px solid rgba(216,210,196,.45);
 #card{opacity:0;transition:opacity 2.2s}
 #card .n{font-size:clamp(40px,8vw,96px);letter-spacing:.15em}
 #card .w{font-size:13px;letter-spacing:1.2em;margin-left:1.2em;opacity:.65;margin-top:.6em}
+#card .h{font-size:12px;letter-spacing:.35em;margin-left:.35em;opacity:.5;margin-top:2.2em;font-style:italic}
 #hint{inset:auto 0 2.2vh 0;font-size:10px;letter-spacing:.3em;opacity:.5;transition:opacity 1s;text-shadow:0 0 4px #000}
 #end{background:#efebe3;color:#111;opacity:0;transition:opacity 4s}
 #end .small{opacity:.6}
@@ -34,7 +35,7 @@ input{background:none;border:none;border-bottom:1px solid rgba(216,210,196,.45);
 <body>
 <canvas id="c" width="320" height="180"></canvas>
 <div id="vig"></div>
-<div id="card" class="ov"><div class="n" id="cardN"></div><div class="w" id="cardW"></div></div>
+<div id="card" class="ov"><div class="n" id="cardN"></div><div class="w" id="cardW"></div><div class="h" id="cardH"></div></div>
 <div id="hint" class="ov">wasd move &nbsp;·&nbsp; hold e reach &nbsp;·&nbsp; q call &nbsp;·&nbsp; click mark</div>
 <div id="end" class="ov hidden"><h1>NOCTURNE</h1><canvas id="endc" width="80" height="30"></canvas><div id="endm" style="letter-spacing:.6em;color:#a8241e"></div><div class="small">for the ones we go looking for</div></div>
 <div id="lost" class="ov hidden"><div class="small" style="opacity:.8">the line went quiet &nbsp;·&nbsp; reload to try again</div></div>
@@ -64,7 +65,7 @@ const LOCAL=QS.has('local');
 /* ---------- version: bump this whenever the game changes ----------
    both players send theirs when they connect, and a mismatch is shown to both.
    on a web host the page also checks now and then whether a newer copy has been put up */
-const VERSION='2026.12.10';
+const VERSION='2026.12.10.2';
 $('mVer').textContent='v '+VERSION;
 function verWarn(t){$('verwT').textContent=t;$('verw').classList.remove('hidden');}
 function checkNewer(){
@@ -173,7 +174,7 @@ const LV=[
 "YYY..............YY..................YYY",
 "YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY"]},
 { // I — limbo
- name:'LIMBO',num:'I',root:55,tint:[1,.97,.9],amb:.045,part:'dust',noise:[.05,300],checker:1,
+ name:'LIMBO',num:'I',hint:'Stretch out and wait',root:55,tint:[1,.97,.9],amb:.045,part:'dust',noise:[.05,300],checker:1,
  floor:'#57534c',floor2:'#4c4943',speck:'#625d55',top:'#908a7f',face:'#3b3732',dark:'#141312',
  map:[
 "##############################################",
@@ -198,7 +199,7 @@ const LV=[
 "#............................................#",
 "##############################################"]},
 { // II — wind
- name:'WIND',num:'II',root:58.27,tint:[1.05,.97,.84],amb:.06,part:'souls',wind:1,eclipse:1,noise:[0,600],
+ name:'WIND',num:'II',hint:'hold hands in the wind',root:58.27,tint:[1.05,.97,.84],amb:.06,part:'souls',wind:1,eclipse:1,noise:[0,600],
  floor:'#5f584b',speck:'#6b6354',top:'#968b75',face:'#443e34',dark:'#171512',
  // the layout, shared with the companion: corridor, landing A, hall one, landing B, hall two, landing C
  lay:{A:[34,38],H1:[39,56],B:[57,61],H2:[62,79],C:[80,86],KB:[59,8],KC:[82,8]},
@@ -219,7 +220,7 @@ const LV=[
 { // III — hunger
  // the eye in the north wall watches the slush. a cold filthy rain comes in downpours that screw it shut;
  // the slush slows you and swallows you if you stand still.
- name:'HUNGER',num:'III',root:49,tint:[.94,1,.86],amb:.03,part:'rain',feast:1,slush:1,noise:[.07,900],checker:1,
+ name:'HUNGER',num:'III',hint:'hold your appetite',root:49,tint:[.94,1,.86],amb:.03,part:'rain',feast:1,slush:1,noise:[.07,900],checker:1,
  floor:'#45463e',floor2:'#3e3f38',expo:'#5d5e53',speck:'#4f5047',top:'#7e7f6f',face:'#33342c',dark:'#11120f',
  gen(){const m=grid(48,14,'#');
   m.rect(1,3,5,10,'.');m.rect(6,5,6,8,',');m.rect(7,3,37,10,',');m.rect(38,5,38,8,',');m.rect(39,3,43,10,'.');m.rect(44,3,46,5,'x');
@@ -229,7 +230,7 @@ const LV=[
   m.set(3,4,'Q');m.set(41,4,'Q');m.set(2,6,'1');m.set(3,8,'2');m.set(41,8,'E');
   m.set(30,11,'%');m.rect(28,12,33,12,'.');m.set(32,12,'m');m.set(29,12,'*');return m.rows();}},
 { // IV — weight: stones that only move when you both push
- name:'WEIGHT',num:'IV',root:51.91,tint:[1,.96,.88],amb:.04,part:'dust',noise:[.05,220],checker:1,
+ name:'WEIGHT',num:'IV',hint:'lighter together',root:51.91,tint:[1,.96,.88],amb:.04,part:'dust',noise:[.05,220],checker:1,
  floor:'#4f4b44',floor2:'#47443e',speck:'#5a554d',top:'#8a8376',face:'#38342e',dark:'#121110',
  gen(){const m=grid(48,24,'#');
   m.rect(1,14,11,21,'.');                       // where you wake
@@ -241,7 +242,7 @@ const LV=[
   m.set(3,16,'1');m.set(3,19,'2');m.set(8,20,'*');return m.rows();}},
 { // V — sullen: a causeway over the black marsh. the sullen lie under it, gurgling, because they would not speak.
  // keep calling to each other: whoever goes quiet starts to grey, and if they stay quiet the marsh takes you both back.
- name:'SULLEN',num:'V',root:44.9,tint:[.92,.96,1.02],amb:.012,part:'bubbles',sullen:1,noise:[.05,140],
+ name:'SULLEN',num:'V',hint:'The Silent are punished',root:44.9,tint:[.92,.96,1.02],amb:.012,part:'bubbles',sullen:1,noise:[.05,140],
  floor:'#44423b',speck:'#4e4b43',mire:'#121311',top:'#6f6b60',face:'#302e29',dark:'#0b0b0a',
  gen(){const MW=64,MH=30,m=grid(MW,MH,'~');
   m.rect(0,0,MW-1,0,'#');m.rect(0,MH-1,MW-1,MH-1,'#');m.rect(0,0,0,MH-1,'#');m.rect(MW-1,0,MW-1,MH-1,'#');
@@ -253,7 +254,7 @@ const LV=[
   m.set(38,26,'m');m.set(30,17,'*');
   m.rect(60,13,62,16,'x');m.set(3,13,'1');m.set(3,16,'2');return m.rows();}},
 { // VI — heresy: the mire, among the open tombs. two paths across, each visible only to the other
- name:'HERESY',num:'VI',root:46.25,tint:[1,.93,.82],amb:.04,part:'bubbles',noise:[.06,180],heresy:1,
+ name:'HERESY',num:'VI',hint:'The truth will set you free',root:46.25,tint:[1,.93,.82],amb:.04,part:'bubbles',noise:[.06,180],heresy:1,
  floor:'#4b4539',speck:'#554e40',mire:'#1f1d18',top:'#7d7462',face:'#3a352b',dark:'#12110e',
  gen(){ // same seeds on both computers, so both get the same mire; keep the first one where both paths cross
   for(let seed=4242;;seed++){const rows=this.genSeed(seed);if(mirePathOK(rows,'a',8)&&mirePathOK(rows,'b',17))return rows;}},
@@ -275,7 +276,7 @@ const LV=[
   [[1,2],[5,2],[1,23],[5,23],[2,12],[47,2],[51,2],[47,23],[51,23],[52,18]].forEach(([x,y])=>m.set(x,y,'u'));   // the open tombs of the heretics
   m.rect(50,10,52,15,'x');m.set(3,8,'1');m.set(3,17,'2');m.set(48,12,'E');m.set(48,20,'*');return m.rows();}},
 { // VII — thorns: a dark wood; your lights only carry when you hold on to each other
- name:'THORNS',num:'VII',root:41.2,tint:[.9,.97,.88],amb:.012,part:'dust',dim:1,deadTrees:1,noise:[.07,1400],pad:'Y',
+ name:'DARKENED WOOD',num:'VII',hint:'light the way',root:41.2,tint:[.9,.97,.88],amb:.012,part:'dust',dim:1,deadTrees:1,noise:[.07,1400],pad:'Y',
  floor:'#34322c',speck:'#403d35',top:'#5d5850',face:'#2b2924',dark:'#0e0d0b',
  gen(){for(let seed=77;;seed++){const rows=this.genSeed(seed);if(rows)return rows;}},
  genSeed(seed){const MW=58,MH=40,m=grid(MW,MH,'Y'),r=rng(seed),safe=new Set(),soft=new Set();
@@ -298,7 +299,7 @@ const LV=[
   const rows=m.rows(),bad=c=>c==='Y'||c==='t'||c==='#';
   return reachOK(rows,[3,34],[52,4],bad)&&reachOK(rows,[3,34],[mx,my],bad)?rows:null;}},
 { // VIII — mirrors: a maze of glass, and more than one of your friend in it
- name:'MIRRORS',num:'VIII',root:48.99,tint:[.95,.97,1.04],amb:.035,part:'dust',mirror:1,noArrow:1,checker:1,noise:[.04,3000],
+ name:'MIRRORS',num:'VIII',hint:'Push out deceivers (e)',root:48.99,tint:[.95,.97,1.04],amb:.035,part:'dust',mirror:1,noArrow:1,checker:1,noise:[.04,3000],
  floor:'#4a4a4c',floor2:'#3f3f42',speck:'#555558',top:'#c9c7c0',face:'#8d8b85',dark:'#121214',
  gen(){const CW=13,CH=9,MW=CW*3+1,MH=CH*3+1,m=grid(MW,MH,'#'),r=rng(313),c0=c=>1+c*3;
   const open=(cx,cy)=>m.rect(c0(cx),c0(cy),c0(cx)+1,c0(cy)+1,'.');
@@ -314,7 +315,7 @@ const LV=[
   [[6,0],[6,8],[2,4],[10,4],[3,1],[9,7]].forEach(([cx,cy])=>m.set(c0(cx),c0(cy),'Z'));
   m.set(c0(0),c0(8),'m');m.set(c0(12)+1,c0(0),'*');return m.rows();}},
 { // IX — cold
- name:'COLD',num:'IX',root:61.74,tint:[.84,.95,1.1],amb:.09,part:'snow',cold:1,noise:[.13,800],
+ name:'TUNDRA',num:'IX',hint:'Huddle together for warmth',root:61.74,tint:[.84,.95,1.1],amb:.09,part:'snow',cold:1,noise:[.13,800],
  floor:'#47535a',speck:'#53616a',top:'#9aa9af',face:'#3e4a51',dark:'#1d2427',ice:1,
  gen(){const MW=52,MH=46,cx=26,cy=25,m=grid(MW,MH,'#'),r=rng(909);
   for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){const dx=(x-cx)/23,dy=(y-cy)/20;if(dx*dx+dy*dy<.95+(r()-.5)*.14)m.set(x,y,'.');}
@@ -686,7 +687,7 @@ function initLevelState(){
   S.dbl=L.dblSp.map(([x,y])=>({x,y,hx:x,hy:y,dx:1,dy:0,alive:1,back:0,fx:1}));
 }
 function advance(){S.lvl++;S.phase='fall';S.pt=tnow();S.prog=0;}
-function showCard(n){const d=LV[n];if(!d||!d.num)return;$('cardN').textContent=d.num;$('cardW').textContent=d.name;$('card').style.opacity=1;setTimeout(()=>$('card').style.opacity=0,3400);}
+function showCard(n){const d=LV[n];if(!d||!d.num)return;$('cardN').textContent=d.num;$('cardW').textContent=d.name;$('cardH').textContent=d.hint||'';$('card').style.opacity=1;setTimeout(()=>$('card').style.opacity=0,4200);}
 let lastPhase=null,lastMem=0,lastEye=0,dblPrev=[],stonePrev=[],lastRain=0,lastSul=0,lastGrey=0;
 function phaseWatch(){
   if(S.phase!==lastPhase){
