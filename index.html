@@ -38,6 +38,7 @@ input{background:none;border:none;border-bottom:1px solid rgba(216,210,196,.45);
 <div id="card" class="ov"><div class="n" id="cardN"></div><div class="w" id="cardW"></div><div class="h" id="cardH"></div></div>
 <div id="hint" class="ov">wasd move &nbsp;·&nbsp; hold e reach &nbsp;·&nbsp; q call &nbsp;·&nbsp; click mark</div>
 <div id="end" class="ov hidden"><h1>NOCTURNE</h1><canvas id="endc" width="80" height="30"></canvas><div id="endm" style="letter-spacing:.6em;color:#a8241e"></div><div class="small">for the ones we go looking for</div></div>
+<div id="note" class="ov" style="justify-content:flex-start;padding-top:22vh;opacity:0;transition:opacity .35s"><div style="font-size:15px;letter-spacing:.6em;margin-left:.6em;text-shadow:0 0 6px #000,0 0 2px #000">hold hands &nbsp;·&nbsp; e</div></div>
 <div id="lost" class="ov hidden"><div class="small" style="opacity:.8">the line went quiet &nbsp;·&nbsp; reload to try again</div></div>
 <div id="menu" class="ov">
   <h1>NOCTURNE</h1>
@@ -65,7 +66,7 @@ const LOCAL=QS.has('local');
 /* ---------- version: bump this whenever the game changes ----------
    both players send theirs when they connect, and a mismatch is shown to both.
    on a web host the page also checks now and then whether a newer copy has been put up */
-const VERSION='2026.12.11';
+const VERSION='2026.12.12';
 $('mVer').textContent='v '+VERSION;
 function verWarn(t){$('verwT').textContent=t;$('verw').classList.remove('hidden');}
 function checkNewer(){
@@ -199,7 +200,7 @@ const LV=[
 "#............................................#",
 "##############################################"]},
 { // II — wind
- name:'WIND',num:'II',hint:'hold hands in the wind',root:58.27,tint:[1.05,.97,.84],amb:.06,part:'souls',wind:1,eclipse:1,noise:[0,600],
+ name:'WIND',num:'II',hint:'hold hands in the wind',root:58.27,tint:[1.05,.97,.84],amb:.06,part:'souls',wind:1,noise:[0,600],
  floor:'#5f584b',speck:'#6b6354',top:'#968b75',face:'#443e34',dark:'#171512',
  // the layout, shared with the companion: corridor, landing A, hall one, landing B, hall two, landing C
  lay:{A:[34,38],H1:[39,56],B:[57,61],H2:[62,79],C:[80,86],KB:[59,8],KC:[82,8]},
@@ -208,14 +209,13 @@ const LV=[
   [[2,5],[11,14],[20,23]].forEach(([a,b])=>m.rect(a,8,b,8,'.'));
   [[7,3],[18,3],[30,3],[10,5],[23,5],[15,6],[27,6]].forEach(([x,y])=>m.set(x,y,'p'));
   m.set(26,8,'%');m.set(27,8,'%');m.rect(25,9,29,10,'.');m.set(28,10,'m');m.set(26,9,'*');
-  // the two storm halls. a sheltered gallery above ('k'), a parapet ('r'), the storm below ('s').
-  // the gale is too strong to cross and tears your hands apart: only an antumbra is calm.
-  const hall=(x0,x1)=>{m.rect(x0,2,x1,3,'k');m.rect(x0,4,x1,4,'r');m.rect(x0,5,x1,9,'s');m.set(x1,2,'H');m.set(x1,3,'H');};
+  // the two storm halls ('s'): the gale throws back anyone who walks it alone. hand in hand you can lean into it.
+  const hall=(x0,x1)=>m.rect(x0,2,x1,9,'s');
   m.rect(Y.A[0],2,Y.A[1],9,'.');
-  hall(...Y.H1);m.set(Y.H1[0]+8,4,'0');               // hall one: you are the light, a black orb is in the way
-  m.rect(Y.B[0],2,Y.B[1],9,'.');m.set(...Y.KB,'K');m.set(Y.KB[0]+1,Y.KB[1],'p');   // a pillar upwind of each plate: stand in its lee
-  hall(...Y.H2);m.set(Y.H2[0]+3,1,'W');m.set(Y.H2[0]+8,4,'0');   // hall two: a high window, and a black orb as in hall one
-  m.rect(Y.C[0],2,Y.C[1],9,'.');m.set(...Y.KC,'K');m.set(Y.KC[0]+1,Y.KC[1],'p');m.rect(Y.C[1]-2,2,Y.C[1],4,'x');m.set(Y.KC[0]+1,6,'E');
+  hall(...Y.H1);
+  m.rect(Y.B[0],2,Y.B[1],9,'.');m.set(Y.KB[0]+1,Y.KB[1],'p');   // a pillar on each landing: its lee is calm in a gust
+  hall(...Y.H2);
+  m.rect(Y.C[0],2,Y.C[1],9,'.');m.set(Y.KC[0]+1,Y.KC[1],'p');m.rect(Y.C[1]-2,2,Y.C[1],4,'x');m.set(Y.KC[0]+1,6,'E');
   m.set(2,4,'1');m.set(2,5,'2');return m.rows();}},
 { // III — hunger
  // the eye in the north wall watches the slush. a cold filthy rain comes in downpours that screw it shut;
@@ -315,7 +315,7 @@ const LV=[
   [[6,0],[6,8],[2,4],[10,4],[3,1],[9,7]].forEach(([cx,cy])=>m.set(c0(cx),c0(cy),'Z'));
   m.set(c0(0),c0(8),'m');m.set(c0(12)+1,c0(0),'*');return m.rows();}},
 { // IX — cold
- name:'TUNDRA',num:'IX',hint:'Huddle together for warmth',root:61.74,tint:[.84,.95,1.1],amb:.09,part:'snow',cold:1,noise:[.13,800],
+ name:'TUNDRA',num:'IX',hint:'Huddle together for warmth',root:61.74,tint:[.84,.95,1.1],amb:.09,part:'snow',cold:1,beams:1,noise:[.13,800],
  floor:'#47535a',speck:'#53616a',top:'#9aa9af',face:'#3e4a51',dark:'#1d2427',ice:1,
  gen(){const MW=52,MH=46,cx=26,cy=25,m=grid(MW,MH,'#'),r=rng(909);
   for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){const dx=(x-cx)/23,dy=(y-cy)/20;if(dx*dx+dy*dy<.95+(r()-.5)*.14)m.set(x,y,'.');}
@@ -323,7 +323,11 @@ const LV=[
    if(Math.abs(x-cx)<5&&y<cy+4&&y>cy-15)continue;if(Math.abs(x-cx)<4&&y>cy+7)continue;m.set(x,y,'f');n++;}
   [[6,23],[8,23],[5,25],[9,25],[6,27],[8,27]].forEach(([x,y])=>m.set(x,y,'f'));m.rect(6,24,8,26,'.');m.set(7,25,'m');
   m.set(cx,cy,'F');m.set(cx-1,cy+15,'1');m.set(cx+1,cy+15,'2');m.set(42,31,'*');
-  [[cx-14,cy-8],[cx+14,cy-8],[cx+1,cy-15]].forEach(([x,y])=>m.set(x,y,'S'));return m.rows();}}
+  // Lucifer, frozen in the lake, right behind your friend. thaw your friend with two beams crossing from either side;
+  // a beam that runs on into him melts him instead, and if he wakes you are thrown back to the start
+  m.rect(cx-3,cy-10,cx+3,cy-5,'I');m.set(cx,cy-5,'U');
+  m.rect(cx-8,cy-1,cx-4,cy+2,'.');m.rect(cx+4,cy-1,cx+8,cy+2,'.');   // room to stand on each side of them
+  [[cx-14,cy-8],[cx+14,cy-8],[cx+9,cy-16]].forEach(([x,y])=>m.set(x,y,'S'));return m.rows();}}
 ];
 
 // can a walker who may step on `own` stones get from the left shore (row y0) to the far shore?
@@ -346,7 +350,7 @@ function reachOK(rows,from,to,bad){
 let L=null;
 function tileAt(tx,ty){if(!L||tx<0||ty<0||tx>=L.w||ty>=L.h)return'#';return L.g[ty*L.w+tx];}
 const tileW=(x,y)=>tileAt(Math.floor(x/TS),Math.floor(y/TS));
-function solidC(c){return c==='#'||c==='h'||c==='p'||c==='T'||c==='f'||c==='B'||c==='L'||c==='Y'||c==='u'||c==='v'||c==='r'||c==='H'||(c==='D'&&!S.doors);}
+function solidC(c){return c==='I'||c==='#'||c==='h'||c==='p'||c==='T'||c==='f'||c==='B'||c==='L'||c==='Y'||c==='u'||c==='v'||c==='r'||c==='H'||(c==='D'&&!S.doors);}
 const boxHit=(x,y,bx,by,bw,bh)=>x+3>bx&&x-3<bx+bw&&y+1>by&&y-3<by+bh;
 function blocked(x,y){
   for(const[ox,oy]of[[-3,-3],[3,-3],[-3,1],[3,1]])if(solidC(tileW(x+ox,y+oy)))return true;
@@ -392,6 +396,7 @@ function loadLevel(n){
       case'W':Lv.windows.push({x:cx,y:-40,minX:cx-40});c='#';break;
       case'K':Lv.kplates.push({x:cx,y:cy});c='.';break;
       case'H':Lv.gateTiles.push([x,y]);break;
+      case'U':Lv.luc={x:cx,y:cy+4};c='I';break;
     }
     Lv.g.push(c);
   }
@@ -668,18 +673,18 @@ function setHint(){
     +(L?` &nbsp;·&nbsp; ${L.def.num||'prologue'} ${L.def.name||''}`:'')+(L&&L.def.sullen?' &nbsp;·&nbsp; keep calling (q)':'')+(BOT.why?`<br>p${other+1}: ${BOT.why}`:'');return;}
   if(SOLO){$('hint').innerHTML=`debug · n: companion on &nbsp;·&nbsp; p1 wasd + e (q call) &nbsp;·&nbsp; p2 arrows + right shift / enter (/ call) &nbsp;·&nbsp; mouse aims both &nbsp;·&nbsp; tab: seeing as p${me+1} &nbsp;·&nbsp; [ ] change circle`
     +(L?` &nbsp;·&nbsp; ${L.def.num||'prologue'} ${L.def.name||''}`:'')+(L&&L.def.sullen?'<br>keep calling to each other: q and /':'');return;}
-  $('hint').innerHTML=HINT+(L&&L.def.eclipse?'<br>apart, hold e to raise your light &nbsp;·&nbsp; mouse aims it':'')+(L&&L.def.sullen?'<br>keep calling to each other &nbsp;·&nbsp; q':'');}
+  $('hint').innerHTML=HINT+(L&&L.def.beams?'<br>apart, hold e to raise your light &nbsp;·&nbsp; mouse aims it':'')+(L&&L.def.sullen?'<br>keep calling to each other &nbsp;·&nbsp; q':'');}
 function checkLevel(){
   if(L&&S.lvl===L.n)return;
   loadLevel(S.lvl);
   for(let i=0;i<2;i++){const sp=L.spawn[i],p=P[i];p.x=p.tx=sp[0];p.y=p.ty=sp[1];p.inv=1;p.cold=0;p.es=null;p.exp=0;p.sink=0;p.raise=false;p.calm=0;}
   pings.length=0;marks.length=0;parts.length=0;dispShades=[];dispEcho=null;FX.doorK=0;dblPrev=[];stonePrev=[];
   if(isHost)initLevelState();
-  lastSul=S.sul||0;
+  lastSul=S.sul||0;lastLucN=S.lucN||0;lastLuc=0;
   AU.setRoot(L.def.root);snapCam();setHint();
 }
 function initLevelState(){
-  S.doors=false;S.plates=[];S.q=[];S.eye=0;S.prog=0;S.rain=0;S.call=[tnow()+3,tnow()+3];
+  S.doors=false;S.plates=[];S.q=[];S.eye=0;S.prog=0;S.rain=0;S.luc=0;S.cross=0;S.call=[tnow()+3,tnow()+3];
   S.shades=L.shadeSp.map(([x,y])=>({x,y,hx:x,hy:y}));
   S.echo=L.echo?{x:L.echo.x,y:L.echo.y,a:1,m:0,fx:-1,mv:0}:null;
   S.boulders=L.boulderSp.map(([x,y])=>({x,y,tx:x,ty:y,pt:0,mv:0,gone:0}));S.fills=[];
@@ -688,6 +693,7 @@ function initLevelState(){
 }
 function advance(){S.lvl++;S.phase='fall';S.pt=tnow();S.prog=0;}
 function showCard(n){const d=LV[n];if(!d||!d.num)return;$('cardN').textContent=d.num;$('cardW').textContent=d.name;$('cardH').textContent=d.hint||'';$('card').style.opacity=1;setTimeout(()=>$('card').style.opacity=0,4200);}
+let lastLuc=0,lastLucN=0,noteOn=false;
 let lastPhase=null,lastMem=0,lastEye=0,dblPrev=[],stonePrev=[],lastRain=0,lastSul=0,lastGrey=0;
 function phaseWatch(){
   if(S.phase!==lastPhase){
@@ -704,6 +710,12 @@ function phaseWatch(){
     if((S.sul||0)!==lastSul){lastSul=S.sul||0;FX.flash=.7;AU.groan();AU.noise(2.5,160,60,.3);
       for(const i of SOLO?[0,1]:[me]){const p=P[i],sp=L.spawn[i];p.x=p.tx=sp[0];p.y=p.ty=sp[1];p.inv=1.3;}pings.length=0;}
     const g=sullenK(me);if(g>0&&lastGrey===0)AU.noise(1.6,120,70,.18);lastGrey=g;}
+  // TUNDRA: Lucifer stirs as he melts; when he wakes, you are both thrown back to the start
+  if(L&&L.luc){const n=S.lucN||0,lu=S.luc||0,U=L.luc;
+    if(n!==lastLucN){lastLucN=n;FX.flash=1;FX.wake=tnow();AU.groan();AU.noise(3,90,40,.4);AU.thump(.8);
+      for(const i of SOLO?[0,1]:[me]){const p=P[i],sp=L.spawn[i];p.x=p.tx=sp[0];p.y=p.ty=sp[1];p.inv=1.5;}
+      for(let q=0;q<60;q++){const a=Math.random()*6.28,s=20+Math.random()*80;parts.push({k:'shard',x:U.x+(Math.random()-.5)*50,y:U.y-30+(Math.random()-.5)*50,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.8+Math.random()});}}
+    if((lu>.35&&lastLuc<=.35)||(lu>.7&&lastLuc<=.7)){AU.groan();AU.noise(1.8,110,50,.25);}lastLuc=lu;}
   if(L&&L.def.slush){if(S.rain>.5&&lastRain<=.5)AU.noise(5.5,900,2600,.16);lastRain=S.rain;}
   S.dbl.forEach((d,i)=>{if(dblPrev[i]===1&&!d.alive){AU.tone(1975,.7,.05,'triangle');AU.tone(2637,.5,.04,'triangle');AU.noise(.5,4000,9000,.12,'highpass');
     for(let q=0;q<24;q++){const a=Math.random()*6.28,s=15+Math.random()*50;parts.push({k:'shard',x:d.x,y:d.y-7,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.6+Math.random()*.6});}}dblPrev[i]=d.alive;});
@@ -723,9 +735,11 @@ function shelter(p){const tx=Math.floor(p.x/TS),ty=Math.floor((p.y-2)/TS);for(le
    casts a shadow. Close behind the thing: umbra, all light gone. Further back, where the thing looks smaller than
    the sun, the light comes around it on every side: the antumbra. In the storm halls the antumbra is the only calm.
    Everything is done with 1D angular intervals: the sun spans [-as,as] as seen from a point, the occluder [ang-ao,ang+ao]. */
+// TUNDRA: a raised light is a narrow beam
+const BEAM={rad:190,h:.3};
 function suns(){
-  const s=[];if(!L||!L.def.eclipse||!started)return s;
-  for(let i=0;i<2;i++){const p=P[i];if(p.raise&&(i===me||partnerOn))s.push(cone({x:p.x,y:p.y-12,R:16,rad:190,str:1,own:i},p.aim,.8));}
+  const s=[];if(!L||!(L.def.eclipse||L.def.beams)||!started)return s;
+  for(let i=0;i<2;i++){const p=P[i];if(p.raise&&(i===me||partnerOn))s.push(cone({x:p.x,y:p.y-12,R:16,rad:BEAM.rad,str:1,own:i},p.aim,L.def.beams?BEAM.h:.8));}
   for(const wd of L.windows)s.push(cone({x:wd.x,y:wd.y,R:36,rad:250,str:.85,own:-1},1.1,.75));
   return s;
 }
@@ -772,11 +786,10 @@ function updateLocal(dt){
   p.reach=K('KeyE')||K('Space');
   const d=Math.hypot(p.x-o.x,p.y-o.y);
   // reaching out when your friend is not close enough to take your hand: you raise your light instead
-  const wasRaised=p.raise;p.raise=!!(L.def.eclipse&&p.reach&&(!partnerOn||d>(wasRaised?18:24)));
+  const wasRaised=p.raise;p.raise=!!((L.def.eclipse||L.def.beams)&&p.reach&&(!partnerOn||d>(wasRaised?18:24)));
   if(p.raise&&!wasRaised)AU.tone(1046.5,1.6,.03);
   p.aim=SOLO&&BOT.on&&PASS===BOT.n?(BOT.aim??p.aim):MS?Math.atan2(MS.y+CY-(p.y-12),MS.x+CX-p.x):(p.fx>0?.6:Math.PI-.6);
-  const storm=tileW(p.x,p.y)==='s'||tileW(o.x,o.y)==='s';   // the gale tears your hands apart
-  const linked=p.reach&&o.reach&&d<18&&partnerOn&&!storm;
+  const linked=p.reach&&o.reach&&d<18&&partnerOn;
   if(linked&&!FX.linked)AU.tone(659.3,1.4,.035);
   FX.linked=linked;
   let sp=linked?44:p.raise?20:p.reach?32:46;
@@ -785,7 +798,7 @@ function updateLocal(dt){
   if(L.def.wind){const cc=tileW(p.x,p.y);let mult=cc==='k'?.06:cc==='s'?2.3:1;
     if(L.def.eclipse){const was=p.calm>0;if(antumbraAt(p.x,p.y-3,me))p.calm=.4;else p.calm-=dt;
       if(p.calm>0){mult=0;if(!was){AU.tone(1318.5,1.8,.025);AU.tone(1975.5,1.4,.015);}}}
-    const ws=windAt(t)*shelter(p)*mult*(linked?.28:1);vx-=ws;FX.wind=ws;}
+    const ws=windAt(t)*shelter(p)*mult*(linked?(cc==='s'?.2:.28):1);vx-=ws;FX.wind=ws;}   // alone the storm throws you back; hand in hand you can lean into it
   moveP(p,vx*dt,vy*dt);
   if(linked&&d>12){const k=Math.min(2,(d-12)*.3);moveP(p,(o.x-p.x)/d*k,(o.y-p.y)/d*k);}
   if(p.reach&&d<40)p.fx=o.x>p.x?1:-1;else if(ix)p.fx=ix>0?1:-1;
@@ -873,8 +886,28 @@ function hostTick(dt){
   if(S.dbl.length)hostDoubles(dt,t);
   const hold=(pt,r)=>P.every(p=>p.reach&&near(p,pt,r));
   if(L.bench){if(hold(L.bench,22))S.prog+=dt/1.6;else S.prog=Math.max(0,S.prog-dt);if(S.prog>=1)advance();}
-  if(L.friend){if(hold(L.friend,24))S.prog+=dt/4.5;else S.prog=Math.max(0,S.prog-dt*.25);if(S.prog>=1){S.phase='end';S.pt=t;S.prog=1;}}
+  if(L.friend)hostThaw(dt,t);
   if(L.exits.length&&P.every(p=>tileW(p.x,p.y)==='x'))advance();
+}
+
+// TUNDRA: your friend is frozen in the ice. Two raised beams crossing on them, from different sides, thaw them.
+// Lucifer is frozen right behind them: light that runs on into him melts him, and if he wakes you are both thrown back.
+function beamOn(p,x,y){if(!p.raise)return 0;const s=cone({x:p.x,y:p.y-12},p.aim,BEAM.h),D=Math.hypot(x-s.x,y-s.y);
+  if(D>=BEAM.rad)return 0;let f=1-D*D/(BEAM.rad*BEAM.rad);f=f*f*(3-2*f);return f*coneK(s,x,y,D);}
+const lucPts=u=>[[u.x,u.y-48],[u.x,u.y-30],[u.x-20,u.y-30],[u.x+20,u.y-30],[u.x-12,u.y-12],[u.x+12,u.y-12]];
+function hostThaw(dt,t){
+  const F=L.friend,fx=F.x,fy=F.y-8,pl=i=>(i===me||partnerOn)?P[i]:{raise:false},a=pl(0),b=pl(1);
+  // crossed: both beams on them, coming in from directions at least ~45 degrees apart
+  let crossed=false;
+  if(beamOn(a,fx,fy)>.4&&beamOn(b,fx,fy)>.4){const ax=fx-a.x,ay=fy-(a.y-12),bx=fx-b.x,by=fy-(b.y-12);
+    crossed=(ax*bx+ay*by)/(Math.hypot(ax,ay)*Math.hypot(bx,by)||1)<Math.cos(.75);}
+  S.cross=crossed?1:0;
+  if(crossed)S.prog+=dt/5;else S.prog=Math.max(0,S.prog-dt*.04);
+  if(S.prog>=1){S.phase='end';S.pt=t;S.prog=1;return;}
+  const U=L.luc;if(!U)return;
+  let m=0;for(const p of[a,b]){let k=0;for(const[x,y]of lucPts(U))k=Math.max(k,beamOn(p,x,y));m+=k;}
+  if(m>.02)S.luc=(S.luc||0)+dt*m/3.5;else S.luc=Math.max(0,(S.luc||0)-dt*.06);
+  if(S.luc>=1){S.luc=0;S.prog=0;S.lucN=(S.lucN||0)+1;S.shades.forEach(s=>{s.x=s.hx;s.y=s.hy;});}   // he wakes: back to the start
 }
 
 // WEIGHT: a stone moves one step when both of you lean on the same face, the same way
@@ -949,63 +982,19 @@ function bfs(sx,sy,goal,pass){
 // lead the way, but never leave your friend behind; reach out when close so they can take your hand
 function lead(I,o,d,why){if(d>40)return{to:[o.x,o.y],reach:false,why:'coming back for you'};if(d>30)return{reach:d<22,why:'waiting for you'};return Object.assign({reach:d<22,why},I);}
 
-// WIND helpers. where does the gallery friend have to stand so the storm walker at T is in the calm?
-// lead: keep T covered, and stretch the calm as far east of T as it will go, so they can walk into it
-function gallerySpot(n,h,hi,T,raise){
-  const Y=L.def.lay,[x0,x1]=hi?Y.H2:Y.H1,p=P[n],save={x:p.x,y:p.y,raise:p.raise,aim:p.aim},orb=L.orbs[hi]||L.orbs[0];let best=null;
-  const cov=(x,y)=>!!antumbraAt(x,y-3,h);
-  for(const row of[2,3])for(let x=x0*TS+3;x<=x1*TS-3;x+=2){const y=row*TS+5;
-    p.x=x;p.y=y;p.raise=raise;if(raise&&orb)p.aim=Math.atan2(orb.y-(y-12),orb.x-x);
-    if(!cov(T.x-2,T.y)||!cov(T.x+2,T.y))continue;
-    let ahead=0;for(let k=6;k<=30;k+=4){if(!cov(T.x+k,T.y))break;ahead=k;}
-    const score=ahead*10-Math.abs(x-save.x)*.3-Math.abs(y-save.y)*.3;if(!best||score>best.score)best={x,y,aim:p.aim,score};}
-  Object.assign(p,save);return best;
-}
+// WIND: hold hands the whole way. offer a hand whenever you are close; never step into the storm alone,
+// and when a gust comes while you are apart, get into the lee of a pillar
 const leeTile=(x,y)=>{const c=tileAt(x,y);if(c!=='.')return false;for(let k=1;k<=4;k++)if(solidC(tileAt(x+k,y)))return true;return false;};
 function brainWind(n,h,p,o,d){
-  const t=tnow(),[nx,ny]=tileOf(p),[hx,hy]=tileOf(o),hc=tileAt(hx,hy),nc=tileAt(nx,ny),G=S.gates||[];
-  const noStorm=(x,y,c)=>c!=='s',Y=L.def.lay,toA=tc(Y.A[0]+2,6);
-  if(nx<Y.A[0]){ // the corridor: walk into the wind, hold hands if they want to, hide behind pillars from the gusts
-    // offer a hand whenever you are close: together the wind is a quarter as strong
-    // (an unanswered hand slows you below the wind: after a few seconds, stop offering for a while)
-    const offer=d<18&&!o.reach;BOT.offer=offer?(BOT.offer||0)+.15:0;
-    const reach=(d<18&&(BOT.offer||0)<3)||(o.reach&&d<30),linked=reach&&o.reach&&d<18;
-    if((BOT.offer||0)>7)BOT.offer=0;
-    if(o.reach&&d>=18&&d<30)return{to:[o.x,o.y],direct:true,reach:false,why:'take my hand (hold e)'};
-    if((gustWarn(t)>0||gustAt(t)>.12)&&!linked)return{tiles:(x,y)=>leeTile(x,y)&&Math.abs(x-nx)<=6,pass:noStorm,reach,why:'gust coming: behind a pillar'};
-    if(p.x-o.x>56)return{reach,why:'waiting for you'};
-    if(o.x-p.x>40)return{to:toA,pass:noStorm,reach:false,why:'catching up'};
-    return{to:toA,pass:noStorm,reach,why:linked?'together, into the wind':'take my hand (hold e)'};}
-  // on a landing, a gust will throw you back across the storm: get behind a pillar or up into the gallery
-  if((gustWarn(t)>0||gustAt(t)>.12)&&nc!=='k'&&nc!=='s'&&p.calm<=0&&!leeTile(nx,ny))
-    return{tiles:(x,y)=>(leeTile(x,y)||tileAt(x,y)==='k')&&Math.abs(x-nx)+Math.abs(y-ny)<=7,pass:noStorm,why:'gust coming: taking cover'};
-  if(nx>=Y.C[0])return G[1]?{tiles:(x,y)=>tileAt(x,y)==='x',why:'the way down'}:{to:[L.kplates[1].x,L.kplates[1].y+1],why:'standing on the plate'};
-  if(nx>=Y.B[0]&&nx<=Y.B[1]&&!G[0])return{to:[L.kplates[0].x,L.kplates[0].y+1],why:'standing on the plate'};
-  const hi=nx<=Y.H1[1]?0:1,[x0,x1]=hi?Y.H2:Y.H1;
-  // the gate ahead is open and you are through: follow
-  if(G[hi]&&hx>x1)return{to:tc(x1+3,3),pass:noStorm,why:'through the gate'};
-  const role=hc==='k'&&hx>=x0-1&&hx<=x1?'rider':'gallery';
-  if(role==='gallery'){
-    const raise=hi===0,onFloor=hc==='s'&&hx>=x0&&hx<=x1,T=onFloor?{x:o.x,y:o.y}:{x:x0*TS+6,y:7*TS+5};
-    const b=gallerySpot(n,h,hi,T,raise);
-    const why=raise?'my light, around the orb: walk in the ring':'my shadow from the window: walk in the ring';
-    if(!b)return{to:tc(x0,3),pass:noStorm,reach:raise,why};
-    return{to:[b.x,b.y],pass:noStorm,reach:raise,aim:b.aim,why};}
-  // rider: only walk where the calm is
-  // wait in the lee of the plate's pillar (hall two), or at the edge (hall one), until the calm reaches the floor
-  const wait=hi?tc(...Y.KB):tc(x0-1,7),onLanding=nc!=='s';
-  if(nc==='k')return{to:wait,pass:noStorm,why:'down to the storm floor'};
-  let best=null;
-  const xa=onLanding?x0*TS+3:Math.round(p.x)-12,xb=onLanding?x0*TS+27:Math.round(p.x)+22;
-  for(let row=5;row<=9;row++){const y=row*TS+5;if(onLanding&&!antumbraAt(x0*TS,y-4,n))continue;
-    for(let x=xa;x<=xb;x+=2){if(tileW(x,y)!=='s'||!antumbraAt(x,y-3,n))continue;
-    // out of the calm: the nearest calm. in it: as far east as it reaches, without straying across rows
-    // (from the landing: the row where the calm touches the edge, so you never cross open storm)
-    const sc=onLanding?-(x-x0*TS)*3-Math.abs(y-p.y)*.5:p.calm>0?x-Math.abs(y-p.y)*2:-Math.hypot(x-p.x,y-p.y);if(!best||sc>best.sc)best={x,y,sc};}}
-  if(nx>=x1-1&&(p.calm>0||!best))return{to:tc(x1+2,7),direct:true,why:'off the storm floor'};
-  if(best&&onLanding&&(nx<x0-1||Math.abs(best.y-p.y)>2))return{to:tc(x0-1,Math.floor(best.y/TS)),pass:noStorm,why:'stepping into your ring'};   // round the pillar first
-  if(best)return{to:[best.x,best.y],direct:true,why:'staying in your ring'};
-  return{to:onLanding?wait:tc(x0-1,7),direct:nc==='s',why:hi?'move the ring with your body':'raise your light (hold e) and aim it at the orb'};
+  const t=tnow(),[nx,ny]=tileOf(p),noStorm=(x,y,c)=>c!=='s';
+  // an unanswered hand slows you below the wind: after a few seconds, stop offering for a while
+  const offer=d<18&&!o.reach;BOT.offer=offer?(BOT.offer||0)+.15:0;if((BOT.offer||0)>7)BOT.offer=0;
+  const reach=(d<18&&(BOT.offer||0)<3)||(o.reach&&d<30),linked=reach&&o.reach&&d<18;
+  if(o.reach&&d>=18&&d<30)return{to:[o.x,o.y],direct:true,reach:false,why:'take my hand (hold e)'};
+  if(!linked&&(gustWarn(t)>0||gustAt(t)>.12)&&tileAt(nx,ny)!=='s')return{tiles:(x,y)=>leeTile(x,y)&&Math.abs(x-nx)<=6,pass:noStorm,reach,why:'gust coming: behind a pillar'};
+  if(linked)return{tiles:(x,y)=>tileAt(x,y)==='x',reach,why:'together, into the wind'};
+  if(d>16)return{to:[o.x,o.y],pass:noStorm,reach,why:'coming to you'};
+  return{reach,why:'take my hand (hold e)'};
 }
 function brainHunger(n,h,p,o){
   const Q=L.qplates,side=x=>x<6*TS?0:x>=39*TS?2:1,sn=side(p.x),sh=side(o.x),on=(q,pp)=>dist(pp,q)<6,hold=q=>({to:[q.x,q.y+1],why:'holding the eye shut'});
@@ -1036,10 +1025,11 @@ function brainMire(n,h,p,o){
   return g?{to:tc(g[0],g[1]),why:'marking your stones'}:{why:'marking your stones'};
 }
 function brainCold(n,h,p,o,d){
-  const F=L.friend,spots=[[F.x-11,F.y+1],[F.x+11,F.y+1]].sort((a,c)=>Math.hypot(o.x-c[0],o.y-c[1])-Math.hypot(o.x-a[0],o.y-a[1]));
+  // stand to one side of them, the side away from you, and shine across them: never along the line to Lucifer
+  const F=L.friend,spots=[[F.x-44,F.y-4],[F.x+44,F.y-4]].sort((a,c)=>Math.hypot(o.x-c[0],o.y-c[1])-Math.hypot(o.x-a[0],o.y-a[1]));
   const s=spots[0],there=Math.hypot(p.x-s[0],p.y-s[1])<5;
-  if(there)return{to:s,reach:dist(o,F)<40,why:'hold them with me (hold e)'};
-  return lead({to:s},o,d,'to them');
+  if(there)return{to:s,reach:true,aim:Math.atan2(F.y-8-(p.y-12),F.x-p.x),why:'my light on them: cross it with yours, from the other side'};
+  return{to:s,why:'to their side'};
 }
 function botBrain(n,h){
   const p=P[n],o=P[h],d=dist(p,o),def=L.def,exitI={tiles:(x,y)=>tileAt(x,y)==='x',why:'the way down'};
@@ -1130,6 +1120,7 @@ function updParticles(dt){
     if(tp==='bubbles'&&rn()<.25){const x=cx+rn()*W,y=cy+rn()*H;if(tileW(x,y)==='~')parts.push({k:'bub',x,y,vx:0,vy:0,l:1.2});}
     if(tp==='embers'){if(L.tombs.length&&rn()<.6){const u=L.tombs[rn()*L.tombs.length|0];parts.push({k:'ember',x:u.x+(rn()-.5)*6,y:u.y-2,vx:(rn()-.5)*8,vy:-(18+rn()*20),l:1.4});}
       for(let k=0;k<2;k++){const x=cx+rn()*W,y=cy+rn()*H;if(tileW(x,y)==='l')parts.push({k:'ember',x,y,vx:(rn()-.5)*6,vy:-(10+rn()*16),l:1.6});}}
+    if(L.friend&&S.cross&&S.phase==='play'&&rn()<.6)parts.push({k:'steam',x:L.friend.x+(rn()-.5)*12,y:L.friend.y-4-rn()*14,vx:(rn()-.5)*4,vy:-(10+rn()*10),l:1.2});
     if(tp==='snow')for(let k=0;k<2;k++)parts.push({k:'snow',x:cx+rn()*W,y:cy+H+4,vx:0,vy:-(6+rn()*10),l:20,ph:rn()*6});
   }
   const t=tnow();
@@ -1149,6 +1140,7 @@ function drawParticles(t){
       case'soul':w.fillStyle='#8e887c';w.save();w.translate(X,Y);w.rotate(Math.sin(t*3+q.ph)*1.2);w.fillRect(-1,-5,3,3);w.fillRect(-2,-2,4,5);w.fillRect(-3,-1,1,3);w.fillRect(2,-1,2,1);w.restore();break;
       case'bub':{const r=Math.round((1.2-q.l)*3);w.fillStyle='#4a453b';w.fillRect(X-r,Y,1,1);w.fillRect(X+r,Y,1,1);w.fillRect(X,Y-r,1,1);break;}
       case'snow':w.fillStyle='#e4ecef';w.fillRect(X,Y,1,1);break;
+      case'steam':w.fillStyle='#f2f8fa';w.fillRect(X,Y,1,1);break;
       case'shard':w.fillStyle='#eef6f8';w.fillRect(X,Y,2,1);break;
       case'ember':w.fillStyle=q.l>.7?'#fbf3e0':'#9c907c';w.fillRect(X,Y,1,1);break;
     }}
@@ -1237,6 +1229,7 @@ function renderWorld(t){
     w.fillStyle='#c6d6dc';w.fillRect(fx-6,fy-17,13,1);person(w,fx,fy-1,{col:'#b8241e',v:2,fx:1,noShadow:1});
     w.fillStyle='#eef6f8';w.fillRect(fx-5,fy-15,1,8);w.fillRect(fx+5,fy-10,1,6);
     const r=rng(3),nc=Math.floor(S.prog*16);for(let k=0;k<nc;k++){let x=fx-6+r()*13,y=fy-17+r()*19;for(let s=0;s<5;s++){w.fillRect(Math.round(x),Math.round(y),1,1);x+=r()-.5;y+=r()*1.5-.5;}}}});
+  if(L.luc)D.push({y:L.luc.y,f:()=>drawLucifer(X(L.luc.x),Y(L.luc.y),t)});
   if(L.friend&&S.phase==='end'){const e=t-S.pt,all=S.mem===ALLMEM,fy=FX.fy;
     D.push({y:fy,f:()=>person(w,X(L.friend.x),Y(fy),{col:all&&e>8.5?'#2b2723':'#b8241e',v:2,fx:1,mv:e>5&&e<11.5,an:e,both:e>3.2&&e<11.5,wave:e>12.2,alpha:all&&e>8.5?1:.95})});}
   if(S.echo&&S.echo.a>.01){const de=dispEcho||(dispEcho={x:S.echo.x,y:S.echo.y});de.x=lerp(de.x,S.echo.x,.2);de.y=lerp(de.y,S.echo.y,.2);
@@ -1325,6 +1318,35 @@ function drawEye(t){
   w.fillStyle='#5f584f';for(let dx=-RX;dx<=RX;dx++){const h=Math.sqrt(1-(dx/RX)**2)*11*o;w.fillRect(x0+dx,Math.round(y0-h)-1,1,1);w.fillRect(x0+dx,Math.round(y0+h),1,1);}
   if(o<.3)for(let dx=-RX+4;dx<RX;dx+=5)w.fillRect(x0+dx,y0+1,1,3+((dx/5)&1));
 }
+// TUNDRA: Lucifer, waist deep in the frozen lake, wings folded behind him. (x,y): the foot of his ice
+function drawLucifer(x,y,t){
+  const k=S.luc||0,we=tnow()-(FX.wake||-9),wake=we<1.6?1-we/1.6:0,stir=Math.max(k,wake),r=rng(66);
+  const poly=(pts,col)=>{w.fillStyle=col;w.beginPath();w.moveTo(x+pts[0][0],y+pts[0][1]);for(const[a,b]of pts.slice(1))w.lineTo(x+a,y+b);w.closePath();w.fill();};
+  w.fillStyle='#a9bcc2';w.fillRect(x-30,y-72,61,72);   // the ice behind him, so he stands out dark against it
+  const sp=Math.round(wake*6);   // waking, the wings flare
+  // wings: bat wings, scalloped along the bottom
+  for(const s of[-1,1]){poly([[s*8,-50],[s*(34+sp),-70-sp],[s*(46+sp),-58],[s*(44+sp),-34],[s*36,-40],[s*30,-30],[s*22,-36],[s*14,-28]].map(([a,b])=>[a,b]),'#1c1a17');
+    w.fillStyle='#3b362f';pline(w,x+s*8,y-50,x+s*(34+sp),y-70-sp);pline(w,x+s*12,y-48,x+s*(44+sp),y-34);pline(w,x+s*10,y-46,x+s*30,y-30);}
+  // body
+  poly([[-16,-42],[16,-42],[12,-6],[-12,-6]],'#29251f');
+  w.fillStyle='#38332b';w.fillRect(x-9,y-38,7,1);w.fillRect(x+2,y-38,7,1);w.fillRect(x-1,y-34,2,20);w.fillRect(x-7,y-28,5,1);w.fillRect(x+2,y-28,5,1);w.fillRect(x-6,y-22,4,1);w.fillRect(x+2,y-22,4,1);
+  // arms, claws on the ice
+  for(const s of[-1,1]){w.fillStyle='#24201b';w.fillRect(x+s*18-(s<0?3:0),y-40,4,22);w.fillRect(x+s*17-(s<0?4:0),y-19,6,4);
+    w.fillStyle='#9a958a';for(let c=0;c<3;c++)w.fillRect(x+s*16-(s<0?4:0)+c*2+(s<0?0:1),y-15,1,2);}
+  // head and horns
+  w.fillStyle='#29251f';w.fillRect(x-7,y-55,14,14);w.fillRect(x-5,y-41,10,3);
+  w.fillStyle='#4a443b';for(const s of[-1,1]){pline(w,x+s*6,y-54,x+s*10,y-60);pline(w,x+s*10,y-60,x+s*11,y-67);w.fillRect(x+s*11-(s<0?0:0),y-68,1,2);}
+  // eyes: dead while he sleeps, red as he melts
+  const ec=stir>.06&&Math.random()<.6+stir*.4?'#d0211a':'#0c0b0a';w.fillStyle=ec;w.fillRect(x-5,y-50,3,2);w.fillRect(x+2,y-50,3,2);
+  w.fillStyle='#0c0b0a';w.fillRect(x-4,y-44,8,2);w.fillStyle='#bdb7aa';w.fillRect(x-3,y-44,1,2);w.fillRect(x+2,y-44,1,2);
+  // the ice he is caught in: clear above, the lake's surface at his waist
+  w.globalAlpha=.16;w.fillStyle='#e6f2f5';w.fillRect(x-30,y-72,61,72);w.globalAlpha=.62;w.fillStyle='#8da0a7';w.fillRect(x-30,y-16,61,16);w.globalAlpha=1;
+  w.fillStyle='#e6f2f5';w.fillRect(x-30,y-72,61,1);w.fillRect(x-30,y-72,1,72);w.fillRect(x+30,y-72,1,72);w.fillRect(x-30,y-16,61,1);
+  for(let g=0;g<5;g++){const gx=x-24+(r()*48|0),gy=y-66+(r()*44|0);for(let s=0;s<5;s++)w.fillRect(gx+s,gy+s,1,1);}
+  // cracks spread and water runs as he melts
+  w.fillStyle='#f4fafb';const nc=Math.floor(stir*22);for(let c=0;c<nc;c++){let cx=x-28+r()*56,cy=y-70+r()*66;for(let s=0;s<7;s++){w.fillRect(Math.round(cx),Math.round(cy),1,1);cx+=r()*2-1;cy+=r()*2-.4;}}
+  if(k>.05)for(let d=0;d<6;d++){const dx=x-26+((d*37)%52),ph=(t*1.3+d*.37)%1;if(ph<k)w.fillRect(dx,y+Math.round(ph*6),1,2);}
+}
 function renderFall(e){
   w.fillStyle='#000';w.fillRect(0,0,W,H);CX=0;CY=0;
   for(let i=0;i<70;i++){const x=(i*97.3)%W,sp=110+(i*37%90),y=H+20-((e*sp+i*53)%(H+40));w.fillStyle=i%3?'#4a4844':'#8a867e';w.fillRect(x|0,y|0,1,4+(i%5)*3);}
@@ -1362,6 +1384,7 @@ function render(){
   if(L.eye)addLight(LO,L.eye.cx-CX,L.eye.cy-CY,46,S.eye*.9);
   if(L.mem&&!((S.mem>>L.memId)&1))addLight(LO,L.mem.x-CX,L.mem.y-CY,13,.3);
   if(L.friend)addLight(LO,L.friend.x-CX,(S.phase==='end'?FX.fy:L.friend.y)-8-CY,30+S.prog*30,.5+S.prog*.4);
+  if(L.luc){const u=L.luc,k=S.luc||0;addLight(LO,u.x-CX,u.y-34-CY,70,.32+.3*k);if(k>.06)addLight(LO,u.x-CX,u.y-49-CY,10+24*k,.9*k);}
   if(L.bench&&S.prog>0)addLight(LO,L.bench.x-CX,L.bench.y-CY,20+S.prog*80,S.prog);
   const t2=t;for(const m of marks){const a=1-(t2-m.t)/7;if(a>0)addLight(LO,m.x-CX,m.y-CY,26,.9*a);}
   for(const q of pings){const a=1-(t2-q.t)/2.5;if(a>0)addLight(LO,q.x-CX,q.y-CY,50*a,.8*a);}
@@ -1429,6 +1452,9 @@ function step(draw){
     FX.coldK=clamp(1.25-d/150,.12,1);
     FX.shake=S.phase==='play'&&(L.bench||L.friend)?S.prog*.8:0;
     if(S.phase==='play'&&L.def.wind)FX.shake=Math.max(FX.shake,GUST.k*.35);
+    if(L.luc){const we=tnow()-(FX.wake||-9);FX.shake=Math.max(FX.shake,S.phase==='play'?(S.luc||0)*.7:0,we<1.6?3*(1-we/1.6):0);}
+    // WIND: a gust is coming or blowing and you are not holding hands: say so, briefly
+    const gn=S.phase==='play'&&!!L.def.wind&&(gustWarn(tnow())>0||gustAt(tnow())>.12)&&!FX.linked;if(gn!==noteOn){noteOn=gn;$('note').style.opacity=gn?1:0;}
     if(FX.memFlash){FX.memFlash.t+=dt;if(FX.memFlash.t>2.8)FX.memFlash=null;}
   }
   FX.flash=Math.max(0,FX.flash-dt*1.4);
